@@ -7,5 +7,5 @@ int main(int argc, char* argv[]) {
     MainWindow window;
     window.show();
 
-    return app.exec();   // Qt petlja: ceka klikove i crta prozor
+    return app.exec();
 }

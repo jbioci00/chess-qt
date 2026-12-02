@@ -1,15 +1,17 @@
 #include "MainWindow.h"
+#include "ChessWidget.h"
 
 #include <QApplication>
-#include <QLabel>
 #include <QMenuBar>
 #include <QStatusBar>
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("Sah");
-    resize(640, 720);
+    resize(680, 760);
 
-    // Izbornik "Igra"
+    chess = new ChessWidget(this);
+    setCentralWidget(chess);
+
     QMenu* gameMenu = menuBar()->addMenu("&Igra");
 
     QAction* newAction = gameMenu->addAction("&Nova igra");
@@ -21,12 +23,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     QAction* quitAction = gameMenu->addAction("&Izlaz");
     connect(quitAction, &QAction::triggered, qApp, &QApplication::quit);
 
-    // Privremeno: tekst umjesto ploce (ploca dolazi u sljedecem koraku)
-    auto* placeholder = new QLabel("Ovdje ce biti ploca", this);
-    placeholder->setAlignment(Qt::AlignCenter);
-    setCentralWidget(placeholder);
-
-    statusBar()->showMessage("Spremno");
+    statusBar()->showMessage("Bijeli na potezu");
 }
 
 void MainWindow::newGame() {

@@ -10,6 +10,7 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 add_executable(chess-qt WIN32
     src/main.cpp
     src/MainWindow.h src/MainWindow.cpp
+    src/ChessWidget.h src/ChessWidget.cpp
     src/Piece.h src/Piece.cpp
     src/Board.h src/Board.cpp
 )

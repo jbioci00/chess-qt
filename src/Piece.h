@@ -4,7 +4,7 @@ enum class Color { White, Black };
 
 class Board;
 
-// Apstraktna figura: svaka konkretna figura zna svoj znak i pravilo kretanja
+// osnovna klasa, svaka figura sama provjerava je li joj potez dobar
 class Piece {
 protected:
     Color color;
@@ -14,7 +14,7 @@ public:
     virtual ~Piece() = default;
 
     Color getColor() const { return color; }
-    virtual char symbol() const = 0;   // veliko slovo: P, R, N, B, Q, K
+    virtual char symbol() const = 0;
     virtual bool isValidMove(int fr, int fc, int tr, int tc,
                              const Board& board) const = 0;
 };

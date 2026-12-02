@@ -23,7 +23,8 @@ void Board::placeBackRank(int row, Color color) {
 }
 
 bool Board::pathClear(int fr, int fc, int tr, int tc) const {
-    int sr = (tr > fr) - (tr < fr);   // smjer: -1, 0 ili 1
+    // smjer je -1, 0 ili 1
+    int sr = (tr > fr) - (tr < fr);
     int sc = (tc > fc) - (tc < fc);
     int r = fr + sr, c = fc + sc;
     while (r != tr || c != tc) {
@@ -34,6 +35,7 @@ bool Board::pathClear(int fr, int fc, int tr, int tc) const {
     return true;
 }
 
+// isto ko move ali bez iznimke, treba mi za oznacavanje poteza
 bool Board::canMove(int fr, int fc, int tr, int tc) const {
     if (!inside(fr, fc) || !inside(tr, tc)) return false;
     if (fr == tr && fc == tc) return false;
@@ -62,6 +64,7 @@ void Board::move(int fr, int fc, int tr, int tc, Color turn) {
     if (!p->isValidMove(fr, fc, tr, tc, *this))
         throw std::invalid_argument("Taj potez nije dopusten za tu figuru");
 
+    // nema saha ni mata, igra je gotova kad se pojede kralj
     if (target && target->symbol() == 'K')
         kingCaptured = true;
     grid[tr][tc] = std::move(grid[fr][fc]);

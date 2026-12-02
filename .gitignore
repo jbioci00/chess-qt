@@ -1,18 +1,14 @@
-# Build mape
 build/
 build-*/
 out/
 
-# Qt Creator postavke (osobne za tvoje racunalo)
 CMakeLists.txt.user
 *.user
 *.user.*
 
-# Izvrsne i objektne datoteke
 *.exe
 *.o
 *.obj
 
-# Sustav
 .DS_Store
 Thumbs.db
