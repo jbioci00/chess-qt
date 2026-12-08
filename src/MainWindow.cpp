@@ -23,7 +23,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     QAction* quitAction = gameMenu->addAction("&Izlaz");
     connect(quitAction, &QAction::triggered, qApp, &QApplication::quit);
 
-    statusBar()->showMessage("Bijeli na potezu");
+    connect(chess, &ChessWidget::statusChanged, this,
+            [this](const QString& text) { statusBar()->showMessage(text); });
+
+    statusBar()->showMessage(chess->turnText());
 }
 
 void MainWindow::newGame() {

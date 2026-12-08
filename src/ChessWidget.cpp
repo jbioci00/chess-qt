@@ -1,17 +1,20 @@
 #include "ChessWidget.h"
 
 #include <QFontMetrics>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPen>
 #include <algorithm>
+#include <stdexcept>
 
 namespace {
 const QColor kBackground(38, 36, 33);
 const QColor kLight(240, 217, 181);
 const QColor kDark(181, 136, 99);
+const QColor kSelected(246, 246, 105, 180);
+const QColor kHint(0, 0, 0, 60);
 
-// koristim crne unicode figure za oba igraca, boju dam kasnije
 QString glyph(char symbol) {
     switch (symbol) {
         case 'K': return QString(QChar(0x265A));
@@ -34,10 +37,25 @@ int ChessWidget::squareSize() const {
     return std::min(width(), height()) / 8;
 }
 
-// ploca uvijek na sredini prozora
+QString ChessWidget::turnText() const {
+    return turn == Color::White ? "Bijeli na potezu" : "Crni na potezu";
+}
+
 QPoint ChessWidget::boardOrigin() const {
     int s = squareSize();
     return QPoint((width() - 8 * s) / 2, (height() - 8 * s) / 2);
+}
+
+bool ChessWidget::squareAt(const QPoint& pos, int& row, int& col) const {
+    int s = squareSize();
+    if (s <= 0) return false;
+    QPoint o = boardOrigin();
+    int x = pos.x() - o.x();
+    int y = pos.y() - o.y();
+    if (x < 0 || y < 0) return false;
+    col = x / s;
+    row = y / s;
+    return Board::inside(row, col);
 }
 
 void ChessWidget::drawPiece(QPainter& painter, const QRect& cell,
@@ -52,7 +70,6 @@ void ChessWidget::drawPiece(QPainter& painter, const QRect& cell,
     QPointF baseline(cell.center().x() - bounds.center().x(),
                      cell.center().y() - bounds.center().y());
 
-    // preko patha da mogu nacrtat obrub oko figure
     QPainterPath path;
     path.addText(baseline, font, text);
 
@@ -81,9 +98,23 @@ void ChessWidget::paintEvent(QPaintEvent*) {
             bool light = (r + c) % 2 == 0;
             painter.fillRect(cell, light ? kLight : kDark);
 
+            if (r == selRow && c == selCol) {
+                painter.fillRect(cell, kSelected);
+            } else if (selRow >= 0 && board.canMove(selRow, selCol, r, c)) {
+                if (board.at(r, c)) {
+                    painter.setBrush(Qt::NoBrush);
+                    painter.setPen(QPen(kHint, s / 12.0));
+                    qreal m = s * 0.06;
+                    painter.drawEllipse(QRectF(cell).adjusted(m, m, -m, -m));
+                } else {
+                    painter.setPen(Qt::NoPen);
+                    painter.setBrush(kHint);
+                    painter.drawEllipse(QPointF(cell.center()), s / 7.0, s / 7.0);
+                }
+            }
+
             painter.setFont(coordFont);
             painter.setPen(light ? kDark : kLight);
-            // brojevi i slova uz rub
             if (c == 0)
                 painter.drawText(cell.adjusted(4, 2, 0, 0), Qt::AlignLeft | Qt::AlignTop,
                                  QString::number(8 - r));
@@ -95,4 +126,45 @@ void ChessWidget::paintEvent(QPaintEvent*) {
                 drawPiece(painter, cell, *piece);
         }
     }
+}
+
+void ChessWidget::mousePressEvent(QMouseEvent* event) {
+    if (event->button() != Qt::LeftButton || board.isKingCaptured())
+        return;
+
+    int row, col;
+    if (!squareAt(event->position().toPoint(), row, col))
+        return;
+
+    const Piece* p = board.at(row, col);
+
+    if (selRow < 0) {
+        if (p && p->getColor() == turn) {
+            selRow = row;
+            selCol = col;
+        } else {
+            emit statusChanged("Odaberi svoju figuru.");
+        }
+    } else if (row == selRow && col == selCol) {
+        selRow = selCol = -1;
+    } else if (p && p->getColor() == turn) {
+        selRow = row;
+        selCol = col;
+    } else {
+        try {
+            board.move(selRow, selCol, row, col, turn);
+            selRow = selCol = -1;
+            if (!board.isKingCaptured()) {
+                turn = (turn == Color::White) ? Color::Black : Color::White;
+                emit statusChanged(turnText());
+            } else {
+                emit statusChanged(turn == Color::White ? "Bijeli pobjeduje!"
+                                                        : "Crni pobjeduje!");
+            }
+        } catch (const std::invalid_argument& e) {
+            emit statusChanged(QString("Greska: ") + e.what());
+        }
+    }
+
+    update();
 }

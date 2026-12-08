@@ -19,7 +19,6 @@ bool Queen::isValidMove(int fr, int fc, int tr, int tc, const Board& b) const {
     return b.pathClear(fr, fc, tr, tc);
 }
 
-// skakac moze preskakat figure pa mu ne treba pathClear
 bool Knight::isValidMove(int fr, int fc, int tr, int tc, const Board&) const {
     int dr = std::abs(tr - fr), dc = std::abs(tc - fc);
     return (dr == 1 && dc == 2) || (dr == 2 && dc == 1);
@@ -30,7 +29,6 @@ bool King::isValidMove(int fr, int fc, int tr, int tc, const Board&) const {
 }
 
 bool Pawn::isValidMove(int fr, int fc, int tr, int tc, const Board& b) const {
-    // bijeli ide prema gore (manji red), crni prema dolje
     int dir = (color == Color::White) ? -1 : 1;
     int startRow = (color == Color::White) ? 6 : 1;
     const Piece* target = b.at(tr, tc);
@@ -40,7 +38,6 @@ bool Pawn::isValidMove(int fr, int fc, int tr, int tc, const Board& b) const {
         if (fr == startRow && tr - fr == 2 * dir && !b.at(fr + dir, fc))
             return true;
     }
-    // jede samo dijagonalno
     if (std::abs(tc - fc) == 1 && tr - fr == dir && target)
         return true;
     return false;

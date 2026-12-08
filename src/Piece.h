@@ -4,7 +4,6 @@ enum class Color { White, Black };
 
 class Board;
 
-// osnovna klasa, svaka figura sama provjerava je li joj potez dobar
 class Piece {
 protected:
     Color color;
